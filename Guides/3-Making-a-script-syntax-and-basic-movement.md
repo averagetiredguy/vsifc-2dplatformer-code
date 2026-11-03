@@ -67,7 +67,10 @@ public class NewMonoBehaviourScript : MonoBehaviour
 Since Unity decided to be a fucking bodoh they changed the simple *Input Manager* to the stupid *Input System Package* so we have to deal with it.
 
 Firstly *(note that I'm not sure if you have to do this step, just do it to be safe),* you need to go to **Assets** > **Settings** in the Project files and click on the *Input Systems_Actions* to open it in the Inspector. 
-![input package icon](Screenshots/image-7.png) (should look like this). Once it's in the Inspector click *Generate C# class* and click apply.
+
+![input package icon](Screenshots/image-7.png) (should look like this). 
+
+Once it's in the Inspector click *Generate C# class* and click apply.
 
 Next, in your *NewPlayerBehaviour,* at the top below `using UnityEngine`, add `using UnityEngine.InputSystem`. You also need to define `private InputAction moveinput` and `private Vector2 movevect` in the same place as `private Rigidbody2D rb`, as well as a **float** for the movement speed of the player. Note that due to almost everything physics related in Unity being stored in floats, anytime you add / define any numbers in our C# scripts, you should put a 'f' behind the number (e.g. *6f* or *80f*) to tell the compiler it is a float. Otherwise you might get some weir errors about how you "can't mix doubles and floats" or somthing.
 
@@ -113,34 +116,34 @@ With this, when you hit play for the first time, the player square should move w
 ## Using Vector2.Lerp()
 *note to people using these to teach, you should probably put this in another lesson if you only have like 2 hours per session*
 
-While this kind of code is pretty fine, you may notice that the player moves really "rigidly" / doesn't turn smoothly. This is since we are currently **setting** the velocity of the Rigidbody2D without smoothing out the difference. To do this, we use `Vector2.Lerp(a, b, c)`, where *a* is the body's current velocity, *b* is the target velocity (what we're currently setting velocity as), and *c* is the acceleration coefficent.
+While this kind of code is pretty fine, you may notice that the player moves really "rigidly" / doesn't turn smoothly. This is since we are currently **setting** the velocity of the Rigidbody2D without smoothing out the difference. To do this, we use `Vector2.Lerp(a, b, c)`, where *a* is the body's current velocity, *b* is the target velocity (what we're currently setting velocity as), and *c* is the acceleration coefficient.
 
 `Vector2.Lerp` works using the equation 
 
 *Lerp(a,b,c) = a + (b - a) * c*
 
-For example, if we're currently moving at a velocity of 8 units per timestep North (0, 8), and we want our velocity to be 4 units per timestep East (4, 0), and our acceleration coefficent is 0.5, the velocity after 1 timestep will be:
+For example, if we're currently moving at a velocity of 8 units per timestep North (0, 8), and we want our velocity to be 4 units per timestep East (4, 0), and our acceleration coefficient is 0.5, the velocity after 1 timestep will be:
 
-$Lerp(a,b,c).**x** = 0 + (4 - 0) * 0.5 = 2$
+$Lerp(a,b,c)_x = 0 + (4 - 0) * 0.5 = 2$
 
-$Lerp(a,b,c).**y** = 8 + (0 - 8) * 0.5 = 4$ 
+$Lerp(a,b,c)_y = 8 + (0 - 8) * 0.5 = 4$ 
 
 $∴ Lerp(a,b,c) = (2, 4)$
 
 After 2 timesteps, the velocity of our body will be:
 
-$Lerp(a,b,c).**x** = 2 + (4 - 2) * 0.5 = 3$
+$Lerp(a,b,c)_x = 2 + (4 - 2) * 0.5 = 3$
 
-$Lerp(a,b,c).**y** = 4 + (0 - 4) * 0.5 = 2$
+$Lerp(a,b,c)_y = 4 + (0 - 4) * 0.5 = 2$
 
 $∴ Lerp(a,b,c) = (3, 2)$
 
 
 After 3 timesteps, the velocity of our body will be:
 
-$Lerp(a,b,c).**x** = 3 + (4 - 3) * 0.5 = 3.5$
+$Lerp(a,b,c)_x = 3 + (4 - 3) * 0.5 = 3.5$
 
-$Lerp(a,b,c).**y** = 2 + (0 - 2) * 0.5 = 1$
+$Lerp(a,b,c)_y = 2 + (0 - 2) * 0.5 = 1$
 
 $∴ Lerp(a,b,c) = (3.5, 1)$
 
@@ -163,6 +166,8 @@ Then, in FixedUpdate(), we need to set rb.linearVelocity using Vector2.Lerp, wit
 Firstly, we need to explain deltaTime & fixedDeltaTime. Time.deltaTime gives a float of the number of seconds between frames, while Time.fixedDeltaTime gives a float of the number of seconds between each timestep of physics calculation (generally 0.02 seconds but can be affect by device performance or changing the Fixed Timestep in the Project Settings) 
 
 ### Mathematical theory
+
+*Note that this is more of a mish-mash / summary of stuff I found online*
 
 Let's now assume we're moving $a$ units a timestep and we want to grind to a complete halt.
 
@@ -200,19 +205,39 @@ Using the same principle as before, $a_{final} = a_{initial} ⋅ (e^{-k⋅dt_2})
 
 $a_{final} = a_{initial} ⋅ (e^{-k⋅dt_2⋅t_2}) = a_{initial} ⋅ (e^{-k⋅T})$ 
 
-Since both velocities end up being the same after $T$ seconds, no matter the initial velocity $a_{initial}$ or acceleration coefficent $k$, we can presume that *1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)* is an effective method of normalising the change in velocity across differently preforming machines.
+Since both velocities end up being the same after $T$ seconds, no matter the initial velocity $a_{initial}$ or acceleration coefficient $k$, we can presume that *1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)* is an effective method of normalising the change in velocity across differently performing machines.
 
-If we were to simply use *c = accelcoeff * Time.fixedDeltaTime*, the velocity after $T$ seconds on the faster machine would be $a_{initial} ⋅ (1 - k ⋅ dt_1) ^ {t_1}$, while the velocity after $T$ second on the slower machine would be $a_{initial} ⋅ (1 - k ⋅ dt_2) ^ {t_2}$, which are pretty clearly not the same. Let's use the values $k=1$, $a_{initial} = 5$, $t_1 = 3$, $dt_1 = 4$, $t_2 = 2$, $dt_2 = 6$ and $T = 12$. Even though $t_1 ⋅ dt_1 = t_2 ⋅ dt_2 = T$, 
+If we were to simply use *c = accelcoeff * Time.fixedDeltaTime*, the velocity after $T$ seconds on the faster machine would be $a_{initial} ⋅ (1 - k ⋅ dt_1) ^ {t_1}$, while the velocity after $T$ second on the slower machine would be $a_{initial} ⋅ (1 - k ⋅ dt_2) ^ {t_2}$, which are pretty clearly not the same. Let's use the values: 
 
-$a_{initial} ⋅ (1 - k ⋅ dt_1) ^ {t_1} = 5 ⋅(1-1⋅4)^3=5⋅-27 = -135$, 
+$k=1$, $a_{initial} = 5$, $T = 1$, 
 
-However,
+$t_1 = 10$, $dt_1 = 0.1$, 
 
-$a_{initial} ⋅ (1 - k ⋅ dt_2) ^ {t_2} = 5 ⋅(1-1⋅6)^2 = 5⋅25 = 125 ≠ -135$
+$t_2 = 2$, $dt_2 = 0.5$. 
 
-Using this incredibly scienctific method, we can show that *c = accelcoeff * Time.fixedDeltaTime* doesn't work most of the time.
+Even though $t_1 ⋅ dt_1 = t_2 ⋅ dt_2 = T$, 
 
-Even then, in $Lerp(a, b, c), 0 ≤ c ≤ 1$, so *c = accelcoeff * Time.fixedDeltaTime* wouldn't work anyways if you run it on a potato. Since  *c = 1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)* is a negative exponent graph (see below), it has an asymptote at $0 + 1 = 1$ and only goes below $-1 + 1 = 0$ (important equations), when time is negative (which doesn't normally happen) ![1-e^-x](Screenshots/image-9.png)
+Using machine 1,
+
+$a_{final} = a_{initial} ⋅ (1 - k ⋅ dt_1) ^ {t_1} = 5 ⋅(1-1⋅0.1)^{10}=5⋅0.9^{10} ≈ 0.349$, 
+
+Using machine 2,
+
+$a_{final} = a_{initial} ⋅ (1 - k ⋅ dt_2) ^ {t_2} = 5 ⋅(1-1⋅0.5)^2 = 5⋅0.5^2 = 1.25 ≠ 0.349$
+
+However, if we use the exponential formula,
+
+Using machine 1,
+
+$a_{final} = a_{initial} ⋅ (e^{-k⋅dt_1})^{t_1} = 5 ⋅ (e^{-1⋅0.1⋅10}) = 5e^{-1} ≈ 1.84$
+
+Using machine 2,
+
+$a_{final} = a_{initial} ⋅ (e^{-k⋅dt_2})^{t_2} = 5 ⋅ (e^{-1⋅0.5⋅2}) = 5e^{-1} ≈ 1.84$
+
+Using this incredibly scientific method, we can show that *c = accelcoeff * Time.fixedDeltaTime* doesn't work most of the time, and that *c = 1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)* does!!!!!
+
+Even then, in $Lerp(a, b, c), 0 ≤ c ≤ 1$, so *c = accelcoeff * Time.fixedDeltaTime* wouldn't work anyways if you run it with a really low fixed timestep. Since  *c = 1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)* is a negative exponent graph (see below), it has an asymptote at $0 + 1 = 1$ and only goes below $-1 + 1 = 0$ (important equations), when time is negative (which doesn't normally happen) ![1-e^-x](Screenshots/image-9.png)
 
 I've maybe gotten carried away and made half this markdown file about math proof, so we need to go back to coding.
 

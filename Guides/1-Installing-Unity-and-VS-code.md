@@ -1,4 +1,4 @@
-## Installing Unity and VS code
+# Installing Unity and VS code
 
 *if this is being used for teaching, please get the students to install these before the first lesson.*
 

@@ -65,7 +65,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
 Since Unity decided to be a fucking bodoh they changed the simple *Input Manager* to the stupid *Input System Package* so we have to deal with it.
 
 Firstly *(note that I'm not sure if you have to do this step, just do it to be safe),* you need to go to **Assets** > **Settings** in the Project files and click on the *Input Systems_Actions* to open it in the Inspector. 
-![input package icon](image7.png) (should look like this). Once it's in the Inspector click *Generate C# class* and click apply.
+![input package icon](Screenshots/image-7.png) (should look like this). Once it's in the Inspector click *Generate C# class* and click apply.
 
 Next, in your *NewPlayerBehaviour,* at the top below `using UnityEngine;`, add `using UnityEngine.InputSystem;`. You also need to define `private InputAction moveinput;` and `private Vector2 movevect;` in the same place as `private Rigidbody2D rb;`.
 

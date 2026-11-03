@@ -2,23 +2,23 @@
 
 To make your first project, go to **New project** > **Universal 2D.** Name it anything and wait like a few minutes for it to load.
 
-Once it opens, you should see something like this ![editor](Screenshots\image-2.png)
+Once it opens, you should see something like this ![editor](Screenshots/image-2.png)
 
 It looks really cluttered and confusing but there's only a few things that will be usedd most of the time.
 
-![scene](Screenshots\image-6.png)
+![scene](Screenshots/image-6.png)
 
 This is the *Scene*, where your actual game is previewed. You can also go to the *Game* tab to see what it looks like from the Main Camera
 
-![hierachy](Screenshots\image-3.png)
+![hierachy](Screenshots/image-3.png)
 
 This is the *Hierachy*, where all **GameObjects** are stored.
 
-![project files](Screenshots\image-4.png)
+![project files](Screenshots/image-4.png)
 
 This is where all **Project files** are stored.
 
-![inspector](Screenshots\image-5.png)
+![inspector](Screenshots/image-5.png)
 
 This is the *Inspector,* where you can see and add components for **GameObjects** and some other stuff.
 

@@ -124,26 +124,26 @@ While this kind of code is pretty fine, you may notice that the player moves rea
 
 For example, if we're currently moving at a velocity of 8 units per timestep North (0, 8), and we want our velocity to be 4 units per timestep East (4, 0), and our acceleration coefficient is 0.5, the velocity after 1 timestep will be:
 
-$Lerp(a,b,c)_x = 0 + (4 - 0) * 0.5 = 2$
+$Lerp(a,b,c)_x = 0 + (4 - 0) ⋅ 0.5 = 2$
 
-$Lerp(a,b,c)_y = 8 + (0 - 8) * 0.5 = 4$ 
+$Lerp(a,b,c)_y = 8 + (0 - 8) ⋅ 0.5 = 4$ 
 
 $∴ Lerp(a,b,c) = (2, 4)$
 
 After 2 timesteps, the velocity of our body will be:
 
-$Lerp(a,b,c)_x = 2 + (4 - 2) * 0.5 = 3$
+$Lerp(a,b,c)_x = 2 + (4 - 2) ⋅ 0.5 = 3$
 
-$Lerp(a,b,c)_y = 4 + (0 - 4) * 0.5 = 2$
+$Lerp(a,b,c)_y = 4 + (0 - 4) ⋅ 0.5 = 2$
 
 $∴ Lerp(a,b,c) = (3, 2)$
 
 
 After 3 timesteps, the velocity of our body will be:
 
-$Lerp(a,b,c)_x = 3 + (4 - 3) * 0.5 = 3.5$
+$Lerp(a,b,c)_x = 3 + (4 - 3) ⋅ 0.5 = 3.5$
 
-$Lerp(a,b,c)_y = 2 + (0 - 2) * 0.5 = 1$
+$Lerp(a,b,c)_y = 2 + (0 - 2) ⋅ 0.5 = 1$
 
 $∴ Lerp(a,b,c) = (3.5, 1)$
 

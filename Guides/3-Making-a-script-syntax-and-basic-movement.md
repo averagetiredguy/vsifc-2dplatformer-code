@@ -74,7 +74,7 @@ Then, in `void Start() {`, add `moveinput = InputSystem.actions.FindAction("Move
 
 Thus, in `void Update() {`, you should type `movevect = moveinput.ReadValue<Vector2>();`. For example, if you're holding 'W' and 'a', `movevect` will equal to (-1, 1). Now, while we could apply velocity in `void Update()`, it's normally better to do it instead in a new function `void FixedUpdate()`, which is called every few milliseconds instead of every frame, so that people on different frame rates move at the same speed. To do so, put `rb.linearVelocity = new Vector2(movevect.x * movespeed, movevect.y * movespeed);` in `void FixedUpdate()`. *(note that you **have** to put new Vector2).*
 
-Hence, the final code should be 
+Hence, the final code should be:
 ```
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -105,3 +105,4 @@ public class NewMonoBehaviourScript : MonoBehaviour
 }
 
 ```
+With this, when you hit play for the first time, the player square should move your inputs!

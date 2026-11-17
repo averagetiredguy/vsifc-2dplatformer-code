@@ -7,6 +7,6 @@
 1. Installing Unity and VS code
 2. Using the Unity editor
 3. Making a script, syntax, and basic movement
-4. Gravity and Jumping
+4. Gravity, Jumping, etc.
 5. Using the Animator Controller
 6. UI toolkit

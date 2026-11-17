@@ -255,6 +255,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
     private Vector2 movevect;
     private Vector2 targetvel;
     public float accelcoeff = 5f;
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -276,4 +277,4 @@ public class NewMonoBehaviourScript : MonoBehaviour
 }
 
 ```
-Note that you can temporarily edit variable while you're playtesting in the inspector! You should play around with movespeed and accelcoeff, but I recommend 8f for both.
+Note that you can temporarily edit variables while you're playtesting in the inspector! You should play around with movespeed and accelcoeff, but I recommend 8f for both.

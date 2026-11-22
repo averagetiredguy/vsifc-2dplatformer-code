@@ -16,7 +16,7 @@ This is the *Hierachy*, where all **GameObjects** are stored.
 
 ![project files](Screenshots/image-4.png)
 
-This is where all **Project files** are stored.
+This is the *Project window*, where all project files are stored.
 
 ![inspector](Screenshots/image-5.png)
 

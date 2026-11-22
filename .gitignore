@@ -139,8 +139,15 @@ crashlytics-build.properties
 # Added stuff
 
 *.meta
+*.physicsMaterial2D
+*.anim
+*.controller
 [Ss]cenes/
 [Ss]ettings/
 [Ww]elcome/
 [Pp]ackages/
 [Pp]roject[Ss]ettings
+
+# i dont know why its heere but this is a bandaid
+
+*.ini

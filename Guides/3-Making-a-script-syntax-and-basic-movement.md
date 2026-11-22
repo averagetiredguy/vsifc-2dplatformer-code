@@ -4,7 +4,7 @@ Unity Scripts are generally written in C#. It's similar to C++ in syntax but mor
 
 This is where VS Code comes in handy, since you don't want to do this in Geany and Unity automatically recompiles the project when you update the C# script.
 
-To make a C# file, right click the **Assets folder** in the **Project files** and go to **Create** > **Scripting** > **MonoBehaviour Script.** Name it *NewPlayerBehaviour* or somthing.
+To make a C# file, right click the **Assets folder** in the **Project window** and go to **Create** > **Scripting** > **MonoBehaviour Script.** Name it *NewPlayerBehaviour* or somthing.
 
 To attach this script to the player object, do the same as when you added the Rigidbody2D, you should see your script when you search the file name.
 
@@ -66,7 +66,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
 Since Unity decided to be a fucking bodoh they changed the simple *Input Manager* to the stupid *Input System Package* so we have to deal with it.
 
-Firstly *(note that I'm not sure if you have to do this step, just do it to be safe),* you need to go to **Assets** > **Settings** in the Project files and click on the *Input Systems_Actions* to open it in the Inspector. 
+Firstly *(note that I'm not sure if you have to do this step, just do it to be safe),* you need to go to **Assets** > **Settings** in the Project window and click on the *Input Systems_Actions* to open it in the Inspector. 
 
 ![input package icon](Screenshots/image-7.png) (should look like this). 
 

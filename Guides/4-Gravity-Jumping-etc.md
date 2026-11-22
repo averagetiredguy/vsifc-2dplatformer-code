@@ -152,7 +152,7 @@ Save the program and let the Unity editor reload. Then drag the small box collid
 
 You should see that your `currentjumpcount` should not increase when you run into the wall. However, you'll still be sticking to the wall, because there's too much friction between the player and the wall. Instead, we need to create a new `Physics Material 2D` with 0 friction. 
 
-Go to **Assets** > **Create** > **2D** > **Physics Material 2D.** Select it in the Project files and set *Friction* to 0. You can mess around with bounciness later. Apply this to **only** the big collider in your player. You shouldn't stick to the wall anymore.
+Go to **Assets** > **Create** > **2D** > **Physics Material 2D.** Select it in the Project window and set *Friction* to 0. You can mess around with bounciness later. Apply this to **only** the big collider in your player. You shouldn't stick to the wall anymore.
 
 ## Jump Buffering
 

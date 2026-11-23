@@ -4,7 +4,7 @@
 
 Now that we have the basic movement nailed down, we can move onto adding the sprites to it. Firstly, what are spritesheets? Spritesheets are a single image files that conpact multiple frames / sprites into a single file to save GPU and memory usage, compared to making a bunch of GIF files. It also lets you thread together the frames in the Unity editor instead of hopping between Aseprite and Unity.
 
-![spritesheet eg](../Assets/templateguy.png)
+![spritesheet eg](../Assets/PlayerAssets/templateguy.png)
 
 *Spritesheet example*
 
@@ -38,4 +38,178 @@ To briefly explain, the animator works by linking *animation clips* with *transi
 
 To make any transitions, we need parameter that can be accessed by the player's movement script. Under the *Parameters* tab on the left, add 3 *booleans*, "Moving", "GoingUp", "GoingDown", and a *trigger* "Jump".
 
-Now we need to make transitions linking every animation together. Right click the "from" animation and click *Make Transition*. Click on the "to" animation to make a transition. I'm not going to write out every transition since they're mostly self-explanatory but really excruciating to do in reality. Just note to turn "Has Exit Time" off and turn "Transition Duration" to 0. Also remember to actually put transition conditions. 
+Now we need to make transitions linking every animation together. Right click the "from" animation and click *Make Transition*. Click on the "to" animation to make a transition. I'm not going to write out every transition since they're mostly self-explanatory but really excruciating to do in reality. Just note to turn "Has Exit Time" off and turn "Transition Duration" to 0. Also remember to actually put transition conditions, unless the animation is solely for transition from one animation to another (e.g. playerupdowntrans) in which case put "Has Exit Time" on and make sure there's only on transition from it.
+
+![animator](Screenshots/image-12.png)
+
+Ideally it should look something like this.
+
+Now that the the transitions are done, we need to set the parameters in the player's script, as well as flip the player's sprite if the player moves.
+
+To do so, first we need to add an *Animator* component to the player object, and define the `SpriteRenderer` *(sr)* and `Animator` *(anim)* in the script, the same way we did for the `Rigidbody2D`. Remember to `GetComponent` in `Start`. To flip the sprite, we can access `sr.flipX` (a boolean) based on the velocity of the player. In `FixedUpdate`, write:
+
+```
+    if(targetvel.x > 0.1f)
+    {
+        sr.flipX = false;
+    }
+    else if(targetvel.x < -0.1f)
+    {
+        sr.flipX = true;
+    }
+```
+
+While you *could* put the threshold at 0, some floating point drift could mess it up so it's generally better to put a small threshold away from 0.
+
+In order to control when the animator's parameters change, we use `anim.SetBool("[bool name]", [true / false])` for booleans or `anim.SetTrigger("[trigger name]")` for triggers.
+
+In `FixedUpdate`, we need to check:
+
+1. If the player is moving
+2. When the player is moving up
+3. When the player is moving down
+4. If the player jumped
+
+For `Moving`, `GoingUp`, and `GoingDown`, the code to detect it is here:
+
+```
+    if(targetvel.x > 0.1f)
+    {
+        sr.flipX = false;
+    }
+
+    else if(targetvel.x < -0.1f)
+    {
+        sr.flipX = true;
+    }
+    
+    else
+    {
+        anim.SetBool("Moving", false);
+    }
+
+    if(rb.linearVelocity.y > 0.1f)
+    {
+        anim.SetBool("GoingUp", true);
+        anim.SetBool("GoingDown", false);
+    }
+    else if (rb.linearVelocity.y < -0.1f)
+    {
+        anim.SetBool("GoingUp", false);
+        anim.SetBool("GoingDown", true);
+    }
+```
+
+You also need to set the trigger for jumping in the code and set `GoingUp` and `GoingDown` as false when the player is grounded so the player isnt perpetually falling.
+
+The final code for this part is here:
+
+```
+    using UnityEngine;
+    using UnityEngine.InputSystem;
+
+    public class NewMonoBehaviourScript : MonoBehaviour
+    {
+        public float movespeed = 4f;
+        public float jumpheight = 5f;
+        [SerializeField] private int jumpcount = 1;
+        [SerializeField] private int currentjumpcount = 0;
+        private Rigidbody2D rb;
+        private Animator anim;
+        private SpriteRenderer sr;
+        [SerializeField] private BoxCollider2D feet;
+        private InputAction moveinput;
+        private InputAction jumpinput;
+        private Vector2 movevect;
+        private Vector2 targetvel;
+        [SerializeField] private float accelcoeff = 5f;
+        [SerializeField] private int jumpqueue = 0;
+        [SerializeField] private int jumpbuffer = 5;
+        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Start()
+        {
+            moveinput = InputSystem.actions.FindAction("Move");
+            jumpinput = InputSystem.actions.FindAction("Jump");
+            rb = GetComponent<Rigidbody2D>();
+            anim = GetComponent<Animator>();
+            sr = GetComponent<SpriteRenderer>();
+        }
+
+        // Update is called once per frame
+        void Update()
+        {
+            movevect = moveinput.ReadValue<Vector2>();
+            targetvel = new Vector2 (movevect.x * movespeed, 0);
+            jumpqueue = Mathf.Max(0, jumpqueue - 1);
+            if (jumpinput.triggered)
+            {
+                jumpqueue = jumpbuffer;
+            }
+
+        }
+
+        void FixedUpdate()
+        {
+            if (jumpqueue > 0 && currentjumpcount > 0)
+            {
+                anim.SetTrigger("Jump");
+                rb.linearVelocity = new Vector2 (rb.linearVelocity.x, jumpheight);
+                currentjumpcount--;
+                jumpqueue = 0;
+            }
+
+            rb.linearVelocity = new Vector2 (Mathf.Lerp(rb.linearVelocity.x, targetvel.x, 1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)), rb.linearVelocity.y);
+            
+            if(targetvel.x > 0.1f)
+            {
+                sr.flipX = false;
+                anim.SetBool("Moving", true);
+            }
+
+            else if(targetvel.x < -0.1f)
+            {
+                sr.flipX = true;
+                anim.SetBool("Moving", true);
+            }
+            
+            else
+            {
+                anim.SetBool("Moving", false);
+            }
+
+            if(rb.linearVelocity.y > 0.1f)
+            {
+                anim.SetBool("GoingUp", true);
+                anim.SetBool("GoingDown", false);
+            }
+            else if (rb.linearVelocity.y < -0.1f)
+            {
+                anim.SetBool("GoingUp", false);
+                anim.SetBool("GoingDown", true);
+            }
+        }
+
+        void OnCollisionEnter2D(Collision2D coll)
+        {
+            if (coll.gameObject.CompareTag("Ground"))
+            {
+                if(coll.otherCollider == feet)
+                {
+                    currentjumpcount = jumpcount;
+                    anim.SetBool("GoingUp", false);
+                    anim.SetBool("GoingDown", false);
+                }
+            }
+        }
+        void OnCollisionExit2D(Collision2D coll)
+        {
+            if (coll.gameObject.CompareTag("Ground"))
+            {
+                if(coll.otherCollider == feet)
+                {
+                    currentjumpcount = (currentjumpcount == jumpcount) ? currentjumpcount - 1 : currentjumpcount;
+                }
+            }
+        }
+    }
+```

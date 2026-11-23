@@ -126,6 +126,23 @@ Under `void FixedUpdate()`, write out the code
 
 Then, add `currentjumpcount > 0` into the *if* statement of the jumping code. You should now only be able to jump on the ground. Which is good.
 
+However, there's another issue now. If you fall off the platform, you keep your jump when you're not supposed to.
+
+To fix this, write a new block of code under the previous one:
+
+```
+    void OnCollisionExit2D(Collision2D coll)
+    {
+        if (coll.gameObject.CompareTag("Ground"))
+        {
+        
+            currentjumpcount = (currentjumpcount == jumpcount) ? currentjumpcount - 1 : currentjumpcount;
+        }
+    }
+```
+
+What this does is check if the player jumped before leaving the platform. If it didn't, reduce `currentjumpcount` by 1. 
+
 ## Seperating walls and floors
 
 Now, for the purpose of this tutorial, create another square and stretch it upwards to make a large wall. Give it the tag "Ground", as well as a BoxCollider2D and *static* Rigidbody2D.
@@ -146,7 +163,7 @@ To set up this *"feet"* collider, we nee to go back to the inspector and make an
 
 If the base box collider has a scale of (1,1) and offset of (0,0), I recommend a scale of (0.8, 0.2) and offset of (0, -0.4) so it lines up perfectly (i think). You may notice the small gap where the player can land and not get their jump back but it's normally fine. You can increase the X scale to 0.9 or 0.95 if you want. Just don't make it ≤ 1 or the feet will detect the player is grounded when it's on a wall.
 
-To implement this into the code, we need to define a `BoxCollider2D` of *feet*. You can make this `[SerializeField] private` or `public` since I don't think it matters. In the `if (coll.gameObject.CompareTag("Ground")){...}`, add `if (coll.otherCollider == feet){...}` for future proofing, in case you want you add walljumping later.
+To implement this into the code, we need to define a `BoxCollider2D` of *feet*. You can make this `[SerializeField] private` or `public` since I don't think it matters. In the `if (coll.gameObject.CompareTag("Ground")){...}` of both `OnCollisionEnter2D` and `OnCollisionExit2D`, add `if (coll.otherCollider == feet){...}` for future proofing, in case you want you add walljumping later.
 
 Save the program and let the Unity editor reload. Then drag the small box collider into the new slot under the movement script.
 
@@ -162,7 +179,7 @@ Define a *[SerializeField] private int* `jumpbuffer` and `jumpqueue`. In `if(jum
 
 In `void FixedUpdate()`, we should add the previous jump code and instead of `if(jumpinput.triggered ...)`, put `if(jumpqueue > 0 ...)`, and set `jumpqueue = 0` below `currentjumpcount--`. 
 
-Thus, the current coded is:
+Thus, the current code is:
 
 ```
 using UnityEngine;
@@ -226,6 +243,14 @@ public class NewMonoBehaviourScript : MonoBehaviour
             {
                 currentjumpcount = jumpcount;
             }
+        }
+    }
+
+    void OnCollisionExit2D(Collision2D coll)
+    {
+        if (coll.gameObject.CompareTag("Ground"))
+        {
+            currentjumpcount = (currentjumpcount == jumpcount) ? currentjumpcount - 1 : currentjumpcount;
         }
     }
 }

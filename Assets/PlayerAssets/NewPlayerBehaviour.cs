@@ -8,6 +8,8 @@ public class NewMonoBehaviourScript : MonoBehaviour
     [SerializeField] private int jumpcount = 1;
     [SerializeField] private int currentjumpcount = 0;
     private Rigidbody2D rb;
+    private Animator anim;
+    private SpriteRenderer sr;
     [SerializeField] private BoxCollider2D feet;
     private InputAction moveinput;
     private InputAction jumpinput;
@@ -22,6 +24,8 @@ public class NewMonoBehaviourScript : MonoBehaviour
         moveinput = InputSystem.actions.FindAction("Move");
         jumpinput = InputSystem.actions.FindAction("Jump");
         rb = GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
     // Update is called once per frame
@@ -41,11 +45,41 @@ public class NewMonoBehaviourScript : MonoBehaviour
     {
         if (jumpqueue > 0 && currentjumpcount > 0)
         {
+            anim.SetTrigger("Jump");
             rb.linearVelocity = new Vector2 (rb.linearVelocity.x, jumpheight);
             currentjumpcount--;
             jumpqueue = 0;
         }
+
         rb.linearVelocity = new Vector2 (Mathf.Lerp(rb.linearVelocity.x, targetvel.x, 1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)), rb.linearVelocity.y);
+        
+        if(targetvel.x > 0.1f)
+        {
+            sr.flipX = false;
+            anim.SetBool("Moving", true);
+        }
+
+        else if(targetvel.x < -0.1f)
+        {
+            sr.flipX = true;
+            anim.SetBool("Moving", true);
+        }
+        
+        else
+        {
+            anim.SetBool("Moving", false);
+        }
+
+        if(rb.linearVelocity.y > 0.1f)
+        {
+            anim.SetBool("GoingUp", true);
+            anim.SetBool("GoingDown", false);
+        }
+        else if (rb.linearVelocity.y < -0.1f)
+        {
+            anim.SetBool("GoingUp", false);
+            anim.SetBool("GoingDown", true);
+        }
     }
 
     void OnCollisionEnter2D(Collision2D coll)
@@ -55,6 +89,18 @@ public class NewMonoBehaviourScript : MonoBehaviour
             if(coll.otherCollider == feet)
             {
                 currentjumpcount = jumpcount;
+                anim.SetBool("GoingUp", false);
+                anim.SetBool("GoingDown", false);
+            }
+        }
+    }
+    void OnCollisionExit2D(Collision2D coll)
+    {
+        if (coll.gameObject.CompareTag("Ground"))
+        {
+            if(coll.otherCollider == feet)
+            {
+                currentjumpcount = (currentjumpcount == jumpcount) ? currentjumpcount - 1 : currentjumpcount;
             }
         }
     }

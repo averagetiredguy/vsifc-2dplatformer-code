@@ -40,11 +40,13 @@ To briefly explain, the animator works by linking *animation clips* with *transi
 
 To make any transitions, we need parameter that can be accessed by the player's movement script. Under the *Parameters* tab on the left, add 3 *booleans*, "Moving", "GoingUp", "GoingDown", and a *trigger* "Jump".
 
-Now we need to make transitions linking every animation together. Right click the "from" animation and click *Make Transition*. Click on the "to" animation to make a transition. I'm not going to write out every transition since they're mostly self-explanatory but really excruciating to do in reality. Just note to turn "Has Exit Time" off and turn "Transition Duration" to 0. Also remember to actually put transition conditions, unless the animation is solely for transition from one animation to another (e.g. playerupdowntrans) in which case put "Has Exit Time" on and make sure there's only on transition from it.
+Now we need to make transitions linking every animation together. Right click the "from" animation and click *Make Transition*. Click on the "to" animation to make a transition. I'm not going to write out every transition since they're mostly self-explanatory but really excruciating to do in reality. Just note to turn "Has Exit Time" off and turn "Transition Duration" to 0. Also remember to actually put transition conditions, unless the animation is solely for transition from one animation to another (e.g. *playerupdowntrans*) in which case put "Has Exit Time" on and make sure there's only on transition from it.
 
 ![animator](Screenshots/image-12.png)
 
 Ideally it should look something like this.
+
+Remove *playerupdowntrans* if the spritesheet doesn't have it.
 
 Now that the the transitions are done, we need to set the parameters in the player's script, as well as flip the player's sprite if the player moves.
 

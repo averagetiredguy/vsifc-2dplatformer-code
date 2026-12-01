@@ -3,6 +3,8 @@
 
 *Note that the guide uses Unity editor ver. 6.6, please create a pull request with updated syntax / intructions if this guide has deprecated*
 
+*All assets for template sprites / code can be found in **Assets***
+
 ## Contents
 1. Installing Unity and VS code
 2. Using the Unity editor

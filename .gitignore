@@ -147,7 +147,10 @@ crashlytics-build.properties
 [Ww]elcome/
 [Pp]ackages/
 [Pp]roject[Ss]ettings
-
+[Tt]extMesh Pro/
+*.prefab
+.vscode/
+*.asset
 # i dont know why its heere but this is a bandaid
 
 *.ini

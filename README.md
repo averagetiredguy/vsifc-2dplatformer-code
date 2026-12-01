@@ -9,4 +9,6 @@
 3. Making a script, syntax, and basic movement
 4. Gravity, Jumping, etc.
 5. Using the Animator Controller
-6. UI toolkit
+6. Tilesets and Auto Tiles
+7. Prefabs and Instantiating
+8. UGUI

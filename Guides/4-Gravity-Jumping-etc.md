@@ -173,9 +173,9 @@ Go to **Assets** > **Create** > **2D** > **Physics Material 2D.** Select it in t
 
 ## Jump Buffering
 
-However, you may notice that the code to ad the jumping velocity is in `void Update()` and not `void FixedUpdate()`. This isn't really good since you want all physics updates in `void FixedUpdate()`. However, you can't just move the code in `Update` to `FixedUpdate`, since your inputs may not be registered as `FixedUpdate` is every ~50 ms instead of every frame like `Update`. To fix this, we register the jump input in `Update` then apply the jump in `FixedUpdate`. This also lets you buffer inputs to make the game feel more responsive.
+However, you may notice that the code to add the jumping velocity is in `void Update()` and not `void FixedUpdate()`. This isn't really good since you want all physics updates in `void FixedUpdate()`. However, you can't just move the code in `Update` to `FixedUpdate`, since your inputs may not be registered as `FixedUpdate` is every ~50 ms instead of every frame like `Update`. To fix this, we register the jump input in `Update` then apply the jump in `FixedUpdate`. This also lets you buffer inputs to make the game feel more responsive.
 
-Define a *[SerializeField] private int* `jumpbuffer` and `jumpqueue`. In `if(jumpinput.triggered){...}` remove all jump code and instead put `jumpqueue = jumpbuffer`. Additionally, in `void Update()`, we should -1 from `jumpqueue` until `jumpqueue` = 0. We can simply this to `jumpqueue = Mathf.Min(0, jumpqueue - 1)`
+Define a *[SerializeField] private int* `jumpbuffer` and `jumpqueue`. In `if(jumpinput.triggered){...}` remove all jump code and instead put `jumpqueue = jumpbuffer`. Additionally, in `void Update()`, we should `- Time.deltaTime` from `jumpqueue` until `jumpqueue` = 0. We can simply this to `jumpqueue = Mathf.Min(0, jumpqueue - Time.deltaTime)`. Time.deltaTime is used so that every machine can have the same window to buffer a jump.
 
 In `void FixedUpdate()`, we should add the previous jump code and instead of `if(jumpinput.triggered ...)`, put `if(jumpqueue > 0 ...)`, and set `jumpqueue = 0` below `currentjumpcount--`. 
 
@@ -198,8 +198,8 @@ public class NewMonoBehaviourScript : MonoBehaviour
     private Vector2 movevect;
     private Vector2 targetvel;
     [SerializeField] private float accelcoeff = 5f;
-    [SerializeField] private int jumpqueue = 0;
-    [SerializeField] private int jumpbuffer = 5;
+    [SerializeField] private float jumpqueue = 0f;
+    [SerializeField] private float jumpbuffer = 0.1f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
@@ -216,7 +216,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
     {
         movevect = moveinput.ReadValue<Vector2>();
         targetvel = new Vector2 (movevect.x * movespeed, 0);
-        jumpqueue = Mathf.Max(0, jumpqueue - 1);
+        jumpqueue = Mathf.Max(0, jumpqueue - Time.deltaTime);
         if (jumpinput.triggered)
         {
             jumpqueue = jumpbuffer;
@@ -257,6 +257,110 @@ public class NewMonoBehaviourScript : MonoBehaviour
 ```
 
 You should be able to press space a few frames in advance and still jump. I recommend to set `jumpbuffer` to ~10 for decently responsive gameplay.
+
+## Coyote Time
+
+*Note: this is mostly optional but there would be a dissonance with the tutorials and `NewPlayerBehaviour` if I didn't do this*
+
+Another way 2D platformers make the player feel more responsive is **Coyote Time.** Coyote Time gives the player a brief time period (~0.1s) where it can still jump after walking off a ledge. To implement this, set a timer when the player walks off the ledge without jumping, and if the timer ends without the player jumping, reduce `currentjumpcount` once, with a boolean. You can probably do this on your own.
+
+
+```
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class NewMonoBehaviourScript : MonoBehaviour
+{
+    public float movespeed = 4f;
+    public float jumpheight = 5f;
+    [SerializeField] private int jumpcount = 1;
+    [SerializeField] private int currentjumpcount = 0;
+    private Rigidbody2D rb;
+    [SerializeField] private BoxCollider2D feet;
+    private InputAction moveinput;
+    private InputAction jumpinput;
+    private Vector2 movevect;
+    private Vector2 targetvel;
+    [SerializeField] private float accelcoeff = 5f;
+    [SerializeField] private float jumpqueue = 0f;
+    [SerializeField] private float jumpbuffer = 0.1f;
+    [SerializeField] private float coyote = 0f;
+    [SerializeField] private bool coyotereduced = false;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    void Start()
+    {
+        moveinput = InputSystem.actions.FindAction("Move");
+        jumpinput = InputSystem.actions.FindAction("Jump");
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    // Update is called once per frame
+
+    void Update()
+    {
+        movevect = moveinput.ReadValue<Vector2>();
+        targetvel = new Vector2 (movevect.x * movespeed, 0);
+        jumpqueue = Mathf.Max(0, jumpqueue - Time.deltaTime);
+        coyote = Mathf.Max(0, coyote - Time.deltaTime);
+
+        if(coyote == 0  && !coyotereduced)
+        {
+            currentjumpcount--;
+            coyotereduced = true;
+        }
+        if (jumpinput.triggered)
+        {
+            jumpqueue = jumpbuffer;
+        }
+
+    }
+
+    void FixedUpdate()
+    {
+        if (jumpqueue > 0 && currentjumpcount > 0)
+        {
+            rb.linearVelocity = new Vector2 (rb.linearVelocity.x, jumpheight);
+            currentjumpcount--;
+            jumpqueue = 0;
+        }
+        rb.linearVelocity = new Vector2 (Mathf.Lerp(rb.linearVelocity.x, targetvel.x, 1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)), rb.linearVelocity.y);
+    }
+
+    void OnCollisionEnter2D(Collision2D coll)
+    {
+        if (coll.gameObject.CompareTag("Ground"))
+        {
+            if(coll.otherCollider == feet)
+            {
+                currentjumpcount = jumpcount;
+            }
+        }
+    }
+
+    void OnCollisionExit2D(Collision2D coll)
+    {
+        if (coll.gameObject.CompareTag("Ground"))
+        {
+            if(coll.otherCollider == feet)
+            {
+                if(currentjumpcount == jumpcount){
+                    coyote =  jumpbuffer;
+                    coyotereduced = false;
+                }
+                else
+                {
+                    coyote = 0;
+                    coyotereduced = true;
+                }
+            }
+        }
+    }
+}
+```
+
+In this case I used the same time for jumpbuffer and coyote time, you can make it seperate if you want.
 
 ## Camera follow
 

@@ -239,7 +239,7 @@ Using this incredibly scientific method, we can show that *c = accelcoeff * Time
 
 Even then, in $Lerp(a, b, c), 0 ≤ c ≤ 1$, so *c = accelcoeff * Time.fixedDeltaTime* wouldn't work anyways if you run it with a really low fixed timestep. Since  *c = 1f - Mathf.Exp(-accelcoeff * Time.fixedDeltaTime)* is a negative exponent graph (see below), it has an asymptote at $0 + 1 = 1$ and only goes below $-1 + 1 = 0$ (important equations), when time is negative (which doesn't normally happen) ![1-e^-x](Screenshots/image-9.png)
 
-I've maybe gotten carried away and made half this markdown file about math proof, so we need to go back to coding.
+Half this markdown file about math proof now, so we need to go back to coding.
 
 The full code for this chapter is here:
 

@@ -14,22 +14,22 @@ public class NewPlayerBehaviour : MonoBehaviour
     [SerializeField] private BoxCollider2D feet;
     private InputAction moveinput;
     private InputAction jumpinput;
+    private InputAction blockinput;
     private InputAction shootinput;
     private Vector2 movevect;
     private Vector2 targetvel;
     [SerializeField] private float accelcoeff = 5f;
     [SerializeField] public float jumpqueue = 0f;
     [SerializeField] public float jumpbuffer = 5f;
-    private int shootqueue = 0;
     [SerializeField] private float coyote = -1f;
     [SerializeField] private bool coyotereduced = false;
+    [SerializeField] private Vector3 blockoffset = new Vector3 (1, 0, 0);
+    private int shootqueue = 0;
     private Camera maincam;
     [SerializeField] private GameObject bulletprefab;
-    [SerializeField] private Sprite poop1;
-    [SerializeField] private Sprite poop2;
-    [SerializeField] private Sprite poop3;
+    [SerializeField] private GameObject blockprefab;
+    private Vector3 mousepos;
     [SerializeField] private float bulletspeed = 8f;
-    [SerializeField] private float bulletoffsetdist = 0.707f;
     [SerializeField] private float bulletcooldown = 0.1f;
     private float bulletcooldowncounter = 0f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -37,6 +37,7 @@ public class NewPlayerBehaviour : MonoBehaviour
     {
         moveinput = InputSystem.actions.FindAction("Move");
         jumpinput = InputSystem.actions.FindAction("Jump");
+        blockinput = InputSystem.actions.FindAction("Interact");
         shootinput = InputSystem.actions.FindAction("Attack");
         rb = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
@@ -64,6 +65,13 @@ public class NewPlayerBehaviour : MonoBehaviour
         if (shootinput.triggered && !EventSystem.current.IsPointerOverGameObject())
         {
             shootqueue = 1;
+            Vector2 mousescreenpos = Mouse.current.position.ReadValue();
+            mousepos = maincam.ScreenToWorldPoint(mousescreenpos);
+        }
+
+        if (blockinput.triggered)
+        {
+            Instantiate(blockprefab, transform.position + new Vector3 (sr.flipX ? -blockoffset.x : blockoffset.x, blockoffset.y, blockoffset.z), transform.rotation);
         }
     }
 
@@ -79,18 +87,8 @@ public class NewPlayerBehaviour : MonoBehaviour
 
         if(shootqueue > 0 && bulletcooldowncounter == 0)
         {
-            Vector2 mousescreenpos = Mouse.current.position.ReadValue();
-            Vector3 mousepos = maincam.ScreenToWorldPoint(mousescreenpos);
-            Vector3 bulletspawnoffset = new Vector3 (
-                bulletoffsetdist * (mousepos.x - transform.position.x) / Mathf.Sqrt((mousepos.x - transform.position.x)*(mousepos.x - transform.position.x) + (mousepos.y - transform.position.y)*(mousepos.y - transform.position.y)),
-                bulletoffsetdist * (mousepos.y - transform.position.y) / Mathf.Sqrt((mousepos.x - transform.position.x)*(mousepos.x - transform.position.x) + (mousepos.y - transform.position.y)*(mousepos.y - transform.position.y)), 
-                0
-            );
-            int rand = Random.Range(0,4);
-            GameObject bullet = Instantiate(bulletprefab, transform.position + bulletspawnoffset, transform.rotation);
+            GameObject bullet = Instantiate(bulletprefab, transform.position, transform.rotation);
             Rigidbody2D bulletrb = bullet.GetComponent<Rigidbody2D>();
-            SpriteRenderer bulletsr = bullet.GetComponent<SpriteRenderer>();
-            bulletsr.sprite = (rand == 0) ? poop1 : (rand == 1) ? poop2 : poop3;
             bulletrb.linearVelocity = new Vector2(
                 bulletspeed * (mousepos.x - transform.position.x) / Mathf.Sqrt((mousepos.x - transform.position.x)*(mousepos.x - transform.position.x) + (mousepos.y - transform.position.y)*(mousepos.y - transform.position.y)),
                 bulletspeed * (mousepos.y - transform.position.y) / Mathf.Sqrt((mousepos.x - transform.position.x)*(mousepos.x - transform.position.x) + (mousepos.y - transform.position.y)*(mousepos.y - transform.position.y))

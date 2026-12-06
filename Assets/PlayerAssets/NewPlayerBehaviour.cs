@@ -32,6 +32,7 @@ public class NewPlayerBehaviour : MonoBehaviour
     [SerializeField] private float bulletspeed = 8f;
     [SerializeField] private float bulletcooldown = 0.1f;
     private float bulletcooldowncounter = 0f;
+    [SerializeField] private Vector3 respawnpoint;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -157,5 +158,9 @@ public class NewPlayerBehaviour : MonoBehaviour
                 }
             }
         }
+    }
+
+    public void Respawn(){
+        transform.position = respawnpoint;
     }
 }

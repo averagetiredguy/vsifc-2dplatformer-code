@@ -325,3 +325,7 @@ public class NewPlayerBehaviour : MonoBehaviour
     }
 }
 ```
+
+You should now be able to fire bullets in-game!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+Note: if your bullets are clipping into the tilemap, change the bullet prefab's **Collision Detection** under **Rigidbody2D** for *Discrete* to *Continuous*. It has higher CPU overhead but prevents tunneling / clipping more reliably.

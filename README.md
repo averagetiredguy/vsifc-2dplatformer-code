@@ -13,4 +13,4 @@
 5. Using the Animator Controller
 6. Tilesets and Auto Tiles
 7. Prefabs and Instantiating
-8. UGUI
+8. uGUI

@@ -26,7 +26,7 @@ Panels are containers for other UI elements. Generally this would be a square or
 
 <div align = "center">
 
-<img src = "../Assets/UIAssets/9slicetemplate.png" alt = "window" width = 200 style="image-rendering: pixelated;">
+<img src = "Screenshots/LosslessImages/9slicetemplate.svg" alt = "window" width = 200 style="image-rendering: pixelated;">
 
 </div>
 
@@ -36,7 +36,7 @@ Instead of making new sprites for each size, we split up one sprite into 3x3 sec
 
 <div align = "center">
 
-<img src = "Screenshots/9sliceeg.png" alt = "9slice" width = 200 style="image-rendering: pixelated;">
+<img src = "Screenshots/LosslessImages\9sliceeg.svg" alt = "9slice" width = 200 style="image-rendering: pixelated;">
 
 </div>
 
@@ -57,7 +57,7 @@ Create a new **Button - TextMeshPro** as a child of the canvas. A Button with a 
 
 <div align = "center">
 
-<img src = "../Assets/UIAssets/buttonpress.png" alt = "button spritesheet" width = 300 style="image-rendering: pixelated;">
+<img src = "Screenshots/LosslessImages\buttonpress.svg" alt = "button spritesheet" width = 300 style="image-rendering: pixelated;">
 
 </div>
 

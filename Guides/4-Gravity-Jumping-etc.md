@@ -395,7 +395,7 @@ public class CameraFollow : MonoBehaviour
 {
     public GameObject player;
     [SerializeField] private Vector3 offset;
-    [SerializeField] private float accel = 0.2f;
+    [SerializeField] private float accelcoeff = 0.2f;
 
     void LateUpdate()
     {
